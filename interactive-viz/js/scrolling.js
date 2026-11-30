@@ -30,6 +30,8 @@ function handleResize() {
 // scrollama event handlers
 function handleStepEnter(response) {
   console.log(response);
+
+  let currentIndex = response.index;
   // response = { element, direction, index }
 
   // add color to current step only
@@ -38,7 +40,13 @@ function handleStepEnter(response) {
   });
 
   // update graphic based on step
-  figure.select("div").text(response.index + 1);
+  figure.select("div").text(" ");
+
+  switch (currentIndex) {
+    case 0:
+      budgetChart();
+      console.log("PLEASE");
+  }
 }
 
 function init() {

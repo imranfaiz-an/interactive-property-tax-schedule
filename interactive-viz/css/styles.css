@@ -69,8 +69,8 @@ figure div {
   -moz-transform: translate(-50%, -50%);
   -webkit-transform: translate(-50%, -50%);
   transform: translate(-50%, -50%);
-  font-size: 8rem;
-  font-weight: 900;
+  font-size: 2rem;
+  font-weight: 700;
   color: #fff;
   float: right;
 }
