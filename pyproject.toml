@@ -5,8 +5,12 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "altair>=6.3.0",
+    "dotenv>=0.9.9",
     "ipython>=9.18.1",
+    "marimo>=0.25.2",
     "pandas>=3.1.1",
     "polars>=2.1.0",
     "requests>=2.34.2",
+    "sodapy>=2.2.0",
 ]

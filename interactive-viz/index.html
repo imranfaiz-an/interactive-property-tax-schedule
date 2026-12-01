@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Interactive Data Viz Project</title>
     <link href="css/styles.css" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/maplibre-gl@^6.20.0/dist/maplibre-gl.css"
+    />
     <script src="js/d3.v7.js"></script>
     <script src="js/scrollama.min.js"></script>
   </head>
@@ -44,7 +48,12 @@
             </p>
           </div>
           <div class="step" data-step="2">
-            <p>STEP 2</p>
+            <h2>Total Properties by Class</h2>
+            <p>
+              NYC has over a million properties as of 2027 - we breakdown these
+              properties by their class. Class 1 properties are the most
+              numerous.
+            </p>
           </div>
           <div class="step" data-step="3">
             <p>STEP 3</p>
@@ -57,7 +66,20 @@
           <div class="viz" id="faiz-viz"></div>
         </figure>
       </section>
-      <section id="outro"></section>
+      <section id="outro">
+        <!-- <h2>Visualizing Where Different Properties Are</h2> -->
+        <!-- <div id="map" style="height: 400px"></div> -->
+        <!-- <script type="module"> -->
+        <!-- import * as maplibregl from "https://unpkg.com/maplibre-gl@^6.20.0/dist/maplibre-gl.mjs"; -->
+
+        <!-- const map = new maplibregl.Map({ -->
+        <!-- container: "map", // container id -->
+        <!-- style: "https://tiles.openfreemap.org/styles/bright", // style URL -->
+        <!-- center: [-73.9875, 40.7484], // starting position [lng, lat] -->
+        <!-- zoom: 10, // starting zoom -->
+        <!-- }); -->
+        <!-- </script> -->
+      </section>
     </main>
     <script src="js/d3_figures.js"></script>
     <script src="js/scrolling.js"></script>

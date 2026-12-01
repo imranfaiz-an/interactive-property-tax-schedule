@@ -45,7 +45,12 @@ function handleStepEnter(response) {
   switch (currentIndex) {
     case 0:
       budgetChart();
-      console.log("PLEASE");
+      console.log("radial chart");
+      break;
+    case 1:
+      propertiesByClass();
+      console.log("working?");
+      break;
   }
 }
 

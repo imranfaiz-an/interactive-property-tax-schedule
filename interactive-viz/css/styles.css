@@ -57,7 +57,7 @@ figure {
   -moz-transform: translate3d(0, 0, 0);
   transform: translate3d(0, 0, 0);
   z-index: 10;
-  background-color: rgba(0, 0, 0, 0.1);
+  background-color: rgba(0, 0, 0, 1);
 }
 
 figure div {
@@ -139,4 +139,11 @@ p.seperator {
   font-size: 1em;
   margin: 50px 0;
   border-bottom: 2px solid #8c8274;
+}
+
+#map {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 800px;
 }
