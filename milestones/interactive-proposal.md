@@ -8,7 +8,7 @@ Since the city uses something called an "Assessed Value" of a property for taxat
 
 ## Technical Plan: Dynamic Ensemble
 
-I want to allow users to get a sense of where their properyt falls on the distribution and also use other features to plot for the entire city how the tax regime varies - comparing across boroughs and neighborhoods. I also want to add information on how the city calculates property taxes visually to make it easier for users to understand.
+I want to allow users to get a sense of where their property falls on the distribution and also use other features to plot for the entire city how the tax regime varies - comparing across boroughs and neighborhoods. I also want to add information on how the city calculates property taxes visually to make it easier for users to understand.
 
 I still on using JS for this option and will be using MapLibreGL to show the interactively show the entire map of NYC and use D3 to show where a user's property tax falls on a graph.
 
@@ -23,11 +23,11 @@ I take inspiration from the following two pieces:
 
 The first half will allow user input to map them onto a distribution and explain exactly how the city calculated their tax:
 
-![](../images/IMG_1137.png)
+<!-- ![](../images/IMG_1137.png) -->
 
 And scrolling further down they get to visualize the entire city's distribution and what areas have a more progressive/regressive schedule:
 
-![](../images/IMG_1138.png)
+<!-- ![](../images/IMG_1138.png) -->
 
 ## Data Sources
 
