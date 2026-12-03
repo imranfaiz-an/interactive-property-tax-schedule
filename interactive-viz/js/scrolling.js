@@ -48,8 +48,12 @@ function handleStepEnter(response) {
       console.log("radial chart");
       break;
     case 1:
-      propertiesByClass();
+      propOtherTax();
       console.log("bar chart");
+      break;
+    case 2:
+      propertiesByClass();
+      console.log("radial chart 2");
       break;
   }
 }

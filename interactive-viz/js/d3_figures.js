@@ -22,6 +22,7 @@ function checkForSVG() {
 }
 
 function createTooltip() {
+  // function to return a DOM div that can serve as a tooltip for a D3 chart
   return d3
     .select("#faiz-viz")
     .append("div")
@@ -42,9 +43,9 @@ var mouseover = function (d) {
   d3.select(this).style("stroke", "black").style("opacity", 1);
 };
 var mousemove = function (event, d) {
-  Tooltip.html("Class: " + d.base_class + "<br> Count: " + d.count)
-    .style("left", d3.pointer(event)[0] + 70 + "px")
-    .style("top", d3.pointer(event)[1] + "px");
+  Tooltip.html("Amount: $" + d.value + " Billion")
+    .style("left", d3.pointer(event)[0] + 400 + "px")
+    .style("top", d3.pointer(event)[1] + 180 + "px");
 };
 var mouseleave = function (d) {
   Tooltip.style("opacity", 0);
@@ -66,30 +67,9 @@ const margin = { top: 50, right: 50, bottom: 50, left: 50 },
 widthWithMargin = width + margin.right + margin.left;
 heightWithMargin = height + margin.top + margin.bottom;
 
-const outerRadius = height / 2 - 10;
-const innerRadius = outerRadius * 0.75;
+const outerRadius = height / 2 - 8;
+const innerRadius = outerRadius * 1.4;
 const tau = 2 * Math.PI;
-const color = d3.scaleOrdinal(d3.schemeObservable10);
-
-// const arc = d3
-//   .arc()
-//   .innerRadius(innerRadius)
-//   .outerRadius(outerRadius)
-//   .startAngle(0);
-
-const pie = d3.pie();
-const arcData = pie(totalBudget.map((d) => d.value));
-console.log(arcData);
-const colorScale = d3.scaleOrdinal(
-  d3.schemeTableau10.slice(0, totalBudget.length),
-);
-
-const arc = d3
-  .arc()
-  .startAngle((d) => d.startAngle)
-  .endAngle((d) => d.endAngle)
-  .innerRadius(innerRadius)
-  .outerRadius(outerRadius);
 
 function arcTween(newAngle) {
   return function (d) {
@@ -101,8 +81,25 @@ function arcTween(newAngle) {
   };
 }
 
-function budgetChart() {
+// Main chart functions -------------------------------------------------------
+
+function pieChart(data) {
+  // function that return a pie chart for an input data
+  const colorScale = d3.scaleOrdinal(
+    d3.schemeObservable10.slice(0, data.length),
+  );
+  const pie = d3.pie();
+  const arcData = pie(data.map((d) => d.value));
+
+  const arc = d3
+    .arc()
+    .startAngle((d) => d.startAngle)
+    .endAngle((d) => d.endAngle)
+    .innerRadius(innerRadius)
+    .outerRadius(outerRadius);
+
   let svg = checkForSVG();
+
   svg = svg
     .append("g")
     .attr(
@@ -110,7 +107,8 @@ function budgetChart() {
       "translate(" + widthWithMargin / 2 + "," + heightWithMargin / 2 + ")",
     ); //we need to center the chart around origin
 
-  const background = svg
+  Tooltip = createTooltip();
+  svg
     .append("g")
     .selectAll("g")
     .data(arcData)
@@ -120,8 +118,17 @@ function budgetChart() {
         .append("path")
         .attr("fill", (d, i) => colorScale(i))
         .attr("stroke", "none")
-        .attr("d", arc),
+        .transition()
+        .duration(1000)
+        .attrTween("d", function (d) {
+          const interpolate = d3.interpolateNumber(d.startAngle, d.endAngle);
+          return (t) => arc({ ...d, endAngle: interpolate(t) });
+        }),
     )
+    .on("mouseover", mouseover)
+    .on("mousemove", mousemove)
+    .on("mouseleave", mouseleave)
+
     .each(function (d, i) {
       const [x, y] = arc.centroid(d);
       d3.select(this)
@@ -130,70 +137,53 @@ function budgetChart() {
         .attr("y", (d) => y)
         .attr("fill", "white")
         .attr("text-anchor", "middle")
-        .attr("dy", "0.33rem")
-        .text(totalBudget[i].name);
+        .style("opacity", "0")
+        .attr("dy", "-0.33rem")
+        .text((d) => `${data[i].name}: $${data[i].value} Billion`)
+        // .text(data[i].value)
+        .style("font-size", "1.2rem")
+        .style("fill", "yellow")
+        .transition()
+        .duration(1000)
+        .style("opacity", "1");
     });
-
-  // const backgroud = svg
-  //   .append("path")
-  //   .attr("id", "arcTooltip")
-  //   .datum({ startAngle: 0, endAngle: 0 })
-  //   .style("fill", "#66c2a5")
-  //   .attr("d", arc);
-
-  background.transition().duration(1000).attrTween("d", arcTween(tau));
-
-  // svg
-  //   .append("text")
-  //   .attr("text-anchor", "middle")
-  //   .attr("dy", "0.35em")
-  //   .style("font-size", "24px")
-  //   .style("fill", "white")
-  //   .text("$125 Billion");
-
-  // var tooltip = d3
-  //   .select("#faiz-viz")
-  //   .append("div")
-  //   .style("position", "absolute")
-  //   .style("visibility", "hidden")
-  //   .text("Budget for 2027: $125 Billion")
-  //   .style("font-size", "1.2rem");
-
-  // d3.select("#arcTooltip")
-  //   .on("mouseover", () => tooltip.style("visibility", "visible"))
-  //   .on("mousemove", () =>
-  //     tooltip
-  //       .style("top", event.offsetY - 30 + "px")
-  //       .style("left", event.offsetX + 10 + "px"),
-  //   )
-  //   .on("mouseout", () => tooltip.style("visibility", "hidden"));
 }
 
-function propOtherChart() {}
+function budgetChart() {
+  pieChart(totalBudget);
+}
 
-function propertiesByClass() {
+function propOtherTax() {
+  pieChart(budgetData);
+}
+
+async function loadData(file) {
+  const data = await d3.json(file);
+  data.sort(function (a, b) {
+    //sort our data by class
+    return a.base_class - b.base_class;
+  });
+  return data;
+}
+
+async function propertiesByClass() {
+  const data = await loadData("class_counts_27.json");
+  console.log(data);
+
   let svg = checkForSVG();
   svg = svg
     .append("g")
     .attr("transform", `translate(${margin.left},${margin.top})`);
 
-  // createSVG();
   // copy pasting json for now - due to cors error
-  data = [
-    { base_class: 4, count: 130172 },
-    { base_class: 1, count: 705880 },
-    { base_class: 2, count: 325700 },
-    { base_class: 3, count: 380 },
-  ];
-
-  // data = await d3.json("../../data/cleaned/class_counts_27.json")
-  console.log(data);
+  // data = [
+  //   { base_class: 4, count: 130172 },
+  //   { base_class: 1, count: 705880 },
+  //   { base_class: 2, count: 325700 },
+  //   { base_class: 3, count: 380 },
+  // ];
 
   // sorting our data
-  data.sort(function (a, b) {
-    return a.base_class - b.base_class;
-  });
-
   barWidth = width / data.length;
 
   xScale = d3
