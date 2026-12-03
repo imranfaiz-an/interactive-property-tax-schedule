@@ -21,6 +21,17 @@ function checkForSVG() {
   return svg.empty() ? createSVG() : removeSVG();
 }
 
+async function loadData(file) {
+  // function to load in the json data need to make charts -> we sort the data
+  // by a column in the json before charting
+  const data = await d3.json(file);
+  data.sort(function (a, b) {
+    //sort our data by class
+    return a.id - b.id;
+  });
+  return data;
+}
+
 function createTooltip() {
   // function to return a DOM div that can serve as a tooltip for a D3 chart
   return d3
@@ -39,25 +50,46 @@ function createTooltip() {
 }
 
 var mouseover = function (d) {
+  //only works for donuts because we are selecting a path element
   Tooltip.style("opacity", 1);
-  d3.select(this).style("stroke", "black").style("opacity", 1);
+  d3.select(this).select("path").style("stroke", "black").style("opacity", 1);
+  // console.log(d3.select(this)._groups[0][0])
 };
-var mousemove = function (event, d) {
-  Tooltip.html("Amount: $" + d.value + " Billion")
+var mouseoverG = function (d) {
+  //only works for donuts because we are selecting a path element
+  Tooltip.style("opacity", 1);
+  d3.select(this).select("circle").style("stroke", "black").style("opacity", 1);
+};
+
+var mousemoveDonut = function (event, d) {
+  var format = d3.format("$,.0f")
+  Tooltip.html("Amount: " + format(d.value) + " Billion")
     .style("left", d3.pointer(event)[0] + 400 + "px")
     .style("top", d3.pointer(event)[1] + 180 + "px");
 };
+
+var mousemove = function (event, d) {
+  var format = d3.format(",d")
+    Tooltip.html(d.data.id + "<br>" + "Count: " + format(d.value))
+        .style("left", d3.pointer(event)[0] + 400 + "px")
+        .style("top", d3.pointer(event)[1] + 180 + "px");
+};
 var mouseleave = function (d) {
   Tooltip.style("opacity", 0);
-  d3.select(this).style("stroke", "none").style("opacity", 0.8);
+  d3.select(this).select("path").style("stroke", "none").style("opacity", 0.8);
+};
+var mouseleaveG = function (d) {
+  Tooltip.style("opacity", 0);
+  d3.select(this).select("circle").style("stroke", "none").style("opacity", 0.8);
 };
 
-// Radial pie chart
-totalBudget = [{ name: "Total Budget 2027", value: 125 }];
+// Total budget and budget split data comes from this articles and we manually
+// declare the data since it is very small ------------------------------------
+totalBudget = [{ id: "Total Budget 2027", value: 125 }];
 
 budgetData = [
-  { name: "Other Revenue", value: 89 },
-  { name: "Property Taxes", value: 36 },
+  { id: "Other Revenue", value: 89 },
+  { id: "Property Taxes", value: 36 },
 ];
 
 // set the dimensions and margins of the graph---------------------------------
@@ -66,6 +98,7 @@ const margin = { top: 50, right: 50, bottom: 50, left: 50 },
   height = 400 - margin.top - margin.bottom;
 widthWithMargin = width + margin.right + margin.left;
 heightWithMargin = height + margin.top + margin.bottom;
+const radius = Math.min(width, height) / 2;
 
 const outerRadius = height / 2 - 8;
 const innerRadius = outerRadius * 1.4;
@@ -83,12 +116,27 @@ function arcTween(newAngle) {
 
 // Main chart functions -------------------------------------------------------
 
+function cityHall() {
+  svg = checkForSVG();
+  svg
+    .append("image")
+    .transition()
+    .duration(1000)
+    .attr("href", "images/city_hall.jpg")
+    .attr("x", 0)
+    .attr("y", 0)
+    .attr("height", 400)
+    .attr("width", 600)
+    .attr("preserveAspectRatio", "xMidYMid meet");
+}
+
 function pieChart(data) {
-  // function that return a pie chart for an input data
+  // function that return a pie chart for an input data that animates from the strating angle
+  // to the end angle and has text labels for the fields
   const colorScale = d3.scaleOrdinal(
     d3.schemeObservable10.slice(0, data.length),
   );
-  const pie = d3.pie();
+  const pie = d3.pie().padAngle(1 / radius);
   const arcData = pie(data.map((d) => d.value));
 
   const arc = d3
@@ -126,7 +174,7 @@ function pieChart(data) {
         }),
     )
     .on("mouseover", mouseover)
-    .on("mousemove", mousemove)
+    .on("mousemove", mousemoveDonut)
     .on("mouseleave", mouseleave)
 
     .each(function (d, i) {
@@ -139,7 +187,7 @@ function pieChart(data) {
         .attr("text-anchor", "middle")
         .style("opacity", "0")
         .attr("dy", "-0.33rem")
-        .text((d) => `${data[i].name}: $${data[i].value} Billion`)
+        .text((d) => `${data[i].id}: $${data[i].value} Billion`)
         // .text(data[i].value)
         .style("font-size", "1.2rem")
         .style("fill", "yellow")
@@ -149,21 +197,24 @@ function pieChart(data) {
     });
 }
 
+async function barChart(data) {
+  // a standard function to create bar charts
+  const loadedData = await loadData();
+  let svg = checkForSVG(); //clear previous svg and add a new one
+
+  svg = svg
+    .append("g")
+    .attr("transform", `translate(${margin.left},${margin.top})`);
+
+  barWidth = width / loadedData.length;
+}
+// call the pieChart function for total budget and budget split data
 function budgetChart() {
   pieChart(totalBudget);
 }
 
 function propOtherTax() {
   pieChart(budgetData);
-}
-
-async function loadData(file) {
-  const data = await d3.json(file);
-  data.sort(function (a, b) {
-    //sort our data by class
-    return a.base_class - b.base_class;
-  });
-  return data;
 }
 
 async function propertiesByClass() {
@@ -191,7 +242,7 @@ async function propertiesByClass() {
     .range([0, width])
     .domain(
       data.map(function (d) {
-        return d.base_class;
+        return d.id;
       }),
     )
     .padding(0.2);
@@ -223,19 +274,103 @@ async function propertiesByClass() {
     .selectAll("rect")
     .data(data)
     .join("rect")
-    .attr("x", (d) => xScale(d.base_class))
-    .attr("y", (d) => yScale(d.count))
+    .attr("x", (d) => xScale(d.id)) //use the scale function to place data on axis
+    .attr("y", (d) => yScale(d.value))
     .attr("width", xScale.bandwidth())
     .on("mouseover", mouseover)
     .on("mousemove", mousemove)
     .on("mouseleave", mouseleave)
     .transition()
     .delay((d, i) => {
+      //add each bar with a small delay
       return i * 300;
     })
     .duration(900)
     .attr("height", (d, i) => {
-      return height - yScale(d.count);
+      return height - yScale(d.value);
     })
     .style("fill", "orange");
+}
+
+// Bubble Chart for Classes
+async function bubbleChart() {
+  
+  data = await loadData("class_counts_27.json");
+  
+  // Specify the dimensions of the chart.
+  const margin = 1; // to avoid clipping the root circle stroke
+  const name = (d) => d.id.split(".").pop(); // "Strings" of "flare.util.Strings"
+  const names = (d) => name(d).split(/(?=[A-Z][a-z])/g); // ["Legend", "Item"] of "flare.vis.legend.LegendItems"
+
+  // Specify the number format for values.
+  const format = d3.format(",d");
+
+  // Create a categorical color scale.
+  const color = d3.scaleOrdinal(d3.schemeObservable10);
+
+  // Create the pack layout.
+  const pack = d3
+    .pack()
+    .size([width + 100, height + 100])
+    .padding(10);
+
+  // Compute the hierarchy from the (flat) data; expose the values
+  // for each node; lastly apply the pack layout.
+  const root = pack(d3.hierarchy({ children: data }).sum((d) => d.value));
+
+  // Create the SVG container.
+  const svg = checkForSVG();
+
+  // Place each (leaf) node according to the layout’s x and y values.
+  const node = svg
+    .append("g")
+    .selectAll()
+    .data(root.leaves())
+    .join("g")
+    .attr("transform", (d, i) => `translate(${d.x },${d.y })`);
+
+  // Add a title.
+  // node.append("title").text((d) => `${d.data.id}\n${format(d.value)}`);
+  node.append("title").text("Property Count by Class");
+
+  Tooltip = createTooltip();
+  // Add a filled circle.
+  node
+    .append("circle")
+    .transition()
+    .duration(750)
+    .attr("fill-opacity", 0.8)
+    .attr("fill", (d) => color(d.data))
+    .attr("r", (d) => d.r + 2);
+
+  node
+    .on("mouseover", mouseoverG)
+    .on("mousemove", mousemove)
+    .on("mouseleave", mouseleaveG);
+
+  // Add a label.
+  const text = node.append("text").attr("clip-path", (d) => `circle(${d.r})`);
+
+  // Add a tspan for each CamelCase-separated word.
+  text
+    .selectAll()
+    .data((d) => names(d.data))
+    .join("tspan")
+    .attr("x", -20)
+    .attr("y", (d, i, nodes) => `${i - nodes.length / 2 + 0.35}em`)
+    .style("font-size", "1rem")
+    .text((d) => d);
+
+  // Add a tspan for the node’s value.
+  text
+    .append("tspan")
+    .transition()
+    .duration(750)
+    .attr("x", -22)
+    .attr("y", (d) => `${names(d.data).length / 2 + 0.35}em`)
+    .attr("fill-opacity", 0.7)
+    .style("font-size", "1rem")
+    .text((d) => format(d.value));
+
+  // return Object.assign(svg.node(), {scales: {color}});
 }

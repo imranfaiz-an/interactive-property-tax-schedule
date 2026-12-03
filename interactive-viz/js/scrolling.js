@@ -44,16 +44,24 @@ function handleStepEnter(response) {
 
   switch (currentIndex) {
     case 0:
+      cityHall();
+      console.log("image");
+      break;
+    case 1:
       budgetChart();
       console.log("radial chart");
       break;
-    case 1:
+    case 2:
       propOtherTax();
+      console.log("radial chart 2");
+      break;
+    case 3:
+      bubbleChart();
       console.log("bar chart");
       break;
-    case 2:
-      propertiesByClass();
-      console.log("radial chart 2");
+    case 4:
+      removeSVG();
+      console.log("pending");
       break;
   }
 }

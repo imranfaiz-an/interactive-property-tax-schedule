@@ -326,8 +326,10 @@ def _(working_df_renamed):
 
 
 @app.cell
-def _(working_df_renamed):
-    working_df_renamed.group_by("base_class").len().rename({"len": "count"}).write_json("data/cleaned/class_counts_27.json")
+def _(pl, working_df_renamed):
+    working_df_renamed.group_by("base_class").len().rename({"len": "value", "base_class":"id"}).with_columns(
+        pl.concat_str(pl.lit("Class "), pl.col("id").cast(pl.Utf8)).alias("id")
+    ).write_json("interactive-viz/class_counts_27.json")
     return
 
 

@@ -57,7 +57,7 @@ figure {
   -moz-transform: translate3d(0, 0, 0);
   transform: translate3d(0, 0, 0);
   z-index: 10;
-  background-color: rgba(0, 0, 0, 1);
+  background-color: rgba(0, 0, 0, 0.8);
 }
 
 figure div {
@@ -103,7 +103,8 @@ figure div {
 }
 
 .step h2,
-.step p {
+.step p,
+.step ul {
   opacity: 0;
   transition: opacity 1s ease;
   padding-right: 25px;
@@ -112,7 +113,8 @@ figure div {
 }
 
 .step.is-active h2,
-.step.is-active p {
+.step.is-active p,
+.step.is-active ul {
   opacity: 1;
   border-right-color: #01080d;
   color: #01080d;
@@ -146,4 +148,14 @@ p.seperator {
   align-items: center;
   justify-content: center;
   width: 800px;
+}
+
+ul {
+  margin-bottom: 25px;
+}
+ul li {
+  list-style: disc;
+  padding-left: 15px;
+  margin-left: 15px;
+  margin-left: 15px;
 }
