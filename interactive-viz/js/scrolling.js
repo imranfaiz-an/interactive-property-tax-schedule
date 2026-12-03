@@ -40,7 +40,7 @@ function handleStepEnter(response) {
   });
 
   // update graphic based on step
-  figure.select("div").text(" ");
+  // figure.select("div").text(" ");
 
   switch (currentIndex) {
     case 0:
@@ -49,7 +49,7 @@ function handleStepEnter(response) {
       break;
     case 1:
       propertiesByClass();
-      console.log("working?");
+      console.log("bar chart");
       break;
   }
 }
