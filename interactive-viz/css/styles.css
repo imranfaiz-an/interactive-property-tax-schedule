@@ -47,6 +47,7 @@ article {
   color: #f2e8dc;
   font-size: 0.8em;
 }
+
 figure {
   flex: 0 0 700px;
   position: -webkit-sticky;
@@ -57,7 +58,7 @@ figure {
   -moz-transform: translate3d(0, 0, 0);
   transform: translate3d(0, 0, 0);
   z-index: 10;
-  background-color: rgba(0, 0, 0, 0.8);
+  background-color: rgba(0, 0, 0, 0.1);
 }
 
 figure div {
@@ -69,16 +70,24 @@ figure div {
   -moz-transform: translate(-50%, -50%);
   -webkit-transform: translate(-50%, -50%);
   transform: translate(-50%, -50%);
-  font-size: 2rem;
-  font-weight: 700;
-  color: #fff;
-  float: right;
+}
+
+figure .source {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  margin: 0;
 }
 
 #faiz-viz {
-  /* background-color: #01080d; */
-  width: 750px;
-  float: right;
+  /* background-color: rgba(1,1,1,0.1); */
+  width: 700px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  -moz-transform: translate(-50%, -50%);
+  -webkit-transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
 }
 
 .step {

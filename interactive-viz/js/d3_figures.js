@@ -1,5 +1,5 @@
+chartSource = d3.select(".source");
 // Helper Functions ------------------------------------------
-
 function createSVG() {
   // function that creates an svg element that we build upon for our viz
   return d3
@@ -12,6 +12,8 @@ function createSVG() {
 function removeSVG() {
   // removes an already existing svg element and returns a fresh empty svg element
   d3.select("#faiz-viz > svg").remove();
+  d3.select("#faiz-viz > .tooltip").remove();
+  chartSource.text("");
   return createSVG();
 }
 
@@ -31,16 +33,25 @@ async function loadData(file) {
   });
   return data;
 }
+function addChartSource(text) {
+  return chartSource
+    .text(text)
+    .style("opacity", 0)
+    .transition()
+    .duration(1000)
+    .style("opacity", 1);
+}
 
 function createTooltip() {
   // function to return a DOM div that can serve as a tooltip for a D3 chart
   return d3
     .select("#faiz-viz")
     .append("div")
+    .attr("class", "tooltip")
     .style("opacity", 0)
     .attr("class", "tooltip")
-    .style("position", "absolute")
-    .style("background-color", "black")
+    .style("position", "fixed")
+    .style("background-color", "white")
     .style("pointer-events", "none")
     .style("border", "solid")
     .style("font-size", "1rem")
@@ -53,39 +64,43 @@ var mouseover = function (d) {
   //only works for donuts because we are selecting a path element
   Tooltip.style("opacity", 1);
   d3.select(this).select("path").style("stroke", "black").style("opacity", 1);
-  // console.log(d3.select(this)._groups[0][0])
+  console.log(d3.select(this));
 };
 var mouseoverG = function (d) {
-  //only works for donuts because we are selecting a path element
   Tooltip.style("opacity", 1);
   d3.select(this).select("circle").style("stroke", "black").style("opacity", 1);
 };
 
 var mousemoveDonut = function (event, d) {
-  var format = d3.format("$,.0f")
+  var format = d3.format("$,.0f");
   Tooltip.html("Amount: " + format(d.value) + " Billion")
     .style("left", d3.pointer(event)[0] + 400 + "px")
     .style("top", d3.pointer(event)[1] + 180 + "px");
 };
 
 var mousemove = function (event, d) {
-  var format = d3.format(",d")
-    Tooltip.html(d.data.id + "<br>" + "Count: " + format(d.value))
-        .style("left", d3.pointer(event)[0] + 400 + "px")
-        .style("top", d3.pointer(event)[1] + 180 + "px");
+  var format = d3.format(",d");
+  Tooltip.html(d.data.id + "<br>" + "Count: " + format(d.value))
+    .style("left", event.pageX / 2 + "px")
+    .style("top", event.pageY / 10 + "px");
 };
+
 var mouseleave = function (d) {
   Tooltip.style("opacity", 0);
   d3.select(this).select("path").style("stroke", "none").style("opacity", 0.8);
 };
+
 var mouseleaveG = function (d) {
   Tooltip.style("opacity", 0);
-  d3.select(this).select("circle").style("stroke", "none").style("opacity", 0.8);
+  d3.select(this)
+    .select("circle")
+    .style("stroke", "none")
+    .style("opacity", 0.9);
 };
 
 // Total budget and budget split data comes from this articles and we manually
 // declare the data since it is very small ------------------------------------
-totalBudget = [{ id: "Total Budget 2027", value: 125 }];
+totalBudget = [{ id: "Budget", value: 125 }];
 
 budgetData = [
   { id: "Other Revenue", value: 89 },
@@ -117,11 +132,13 @@ function arcTween(newAngle) {
 // Main chart functions -------------------------------------------------------
 
 function cityHall() {
+  // document.querySelector("figure").style.backgroundColor = "black"
   svg = checkForSVG();
+  addChartSource("New York City Hall - 2016, Wikimedia Commons");
   svg
     .append("image")
     .transition()
-    .duration(1000)
+    .duration(10)
     .attr("href", "images/city_hall.jpg")
     .attr("x", 0)
     .attr("y", 0)
@@ -130,21 +147,19 @@ function cityHall() {
     .attr("preserveAspectRatio", "xMidYMid meet");
 }
 
-function pieChart(data) {
+function pieChart(data, key = "value") {
   // function that return a pie chart for an input data that animates from the strating angle
   // to the end angle and has text labels for the fields
   const colorScale = d3.scaleOrdinal(
     d3.schemeObservable10.slice(0, data.length),
   );
-  const pie = d3.pie().padAngle(1 / radius);
+  const pie = d3
+    .pie()
+    .sort(null)
+    .padAngle(1 / radius);
   const arcData = pie(data.map((d) => d.value));
 
-  const arc = d3
-    .arc()
-    .startAngle((d) => d.startAngle)
-    .endAngle((d) => d.endAngle)
-    .innerRadius(innerRadius)
-    .outerRadius(outerRadius);
+  const arc = d3.arc().innerRadius(innerRadius).outerRadius(outerRadius);
 
   let svg = checkForSVG();
 
@@ -156,11 +171,11 @@ function pieChart(data) {
     ); //we need to center the chart around origin
 
   Tooltip = createTooltip();
-  svg
-    .append("g")
-    .selectAll("g")
-    .data(arcData)
-    .join("g")
+
+  let group = svg.append("g").selectAll("g").data(arcData).join("g");
+
+  group // for each group we attach the hovering functionality for the tooltip
+    // and add text labels -> each path is also animated
     .call((g) =>
       g
         .append("path")
@@ -190,11 +205,13 @@ function pieChart(data) {
         .text((d) => `${data[i].id}: $${data[i].value} Billion`)
         // .text(data[i].value)
         .style("font-size", "1.2rem")
-        .style("fill", "yellow")
+        .style("fill", "black")
         .transition()
         .duration(1000)
         .style("opacity", "1");
     });
+
+  //adding a legend instead of text for each pie segment above
 }
 
 async function barChart(data) {
@@ -217,6 +234,18 @@ function propOtherTax() {
   pieChart(budgetData);
 }
 
+async function classMarketValue() {
+  data = await loadData("mat.json");
+  const chart = pieChart(data, "market_total");
+  return chart;
+}
+
+async function classAssessedValue() {
+  data = await loadData("mat.json");
+  const chart = pieChart(data, "market_total");
+  chart.change("as_actual_total");
+}
+
 async function propertiesByClass() {
   const data = await loadData("class_counts_27.json");
   console.log(data);
@@ -225,14 +254,6 @@ async function propertiesByClass() {
   svg = svg
     .append("g")
     .attr("transform", `translate(${margin.left},${margin.top})`);
-
-  // copy pasting json for now - due to cors error
-  // data = [
-  //   { base_class: 4, count: 130172 },
-  //   { base_class: 1, count: 705880 },
-  //   { base_class: 2, count: 325700 },
-  //   { base_class: 3, count: 380 },
-  // ];
 
   // sorting our data
   barWidth = width / data.length;
@@ -294,16 +315,18 @@ async function propertiesByClass() {
 
 // Bubble Chart for Classes
 async function bubbleChart() {
-  
   data = await loadData("class_counts_27.json");
-  
+
+  console.log(data);
+
   // Specify the dimensions of the chart.
   const margin = 1; // to avoid clipping the root circle stroke
   const name = (d) => d.id.split(".").pop(); // "Strings" of "flare.util.Strings"
   const names = (d) => name(d).split(/(?=[A-Z][a-z])/g); // ["Legend", "Item"] of "flare.vis.legend.LegendItems"
 
   // Specify the number format for values.
-  const format = d3.format(",d");
+  // const format = d3.format(",d");
+  const format = d3.format(".0%");
 
   // Create a categorical color scale.
   const color = d3.scaleOrdinal(d3.schemeObservable10);
@@ -311,12 +334,13 @@ async function bubbleChart() {
   // Create the pack layout.
   const pack = d3
     .pack()
-    .size([width + 100, height + 100])
+    .size([width + 110, height + 110])
     .padding(10);
 
   // Compute the hierarchy from the (flat) data; expose the values
   // for each node; lastly apply the pack layout.
   const root = pack(d3.hierarchy({ children: data }).sum((d) => d.value));
+  console.log(root);
 
   // Create the SVG container.
   const svg = checkForSVG();
@@ -327,7 +351,7 @@ async function bubbleChart() {
     .selectAll()
     .data(root.leaves())
     .join("g")
-    .attr("transform", (d, i) => `translate(${d.x },${d.y })`);
+    .attr("transform", (d, i) => `translate(${d.x},${d.y})`);
 
   // Add a title.
   // node.append("title").text((d) => `${d.data.id}\n${format(d.value)}`);
@@ -356,9 +380,9 @@ async function bubbleChart() {
     .selectAll()
     .data((d) => names(d.data))
     .join("tspan")
-    .attr("x", -20)
+    .attr("x", -35)
     .attr("y", (d, i, nodes) => `${i - nodes.length / 2 + 0.35}em`)
-    .style("font-size", "1rem")
+    .style("font-size", "1.4rem")
     .text((d) => d);
 
   // Add a tspan for the node’s value.
@@ -366,11 +390,11 @@ async function bubbleChart() {
     .append("tspan")
     .transition()
     .duration(750)
-    .attr("x", -22)
+    .attr("x", -12)
     .attr("y", (d) => `${names(d.data).length / 2 + 0.35}em`)
     .attr("fill-opacity", 0.7)
-    .style("font-size", "1rem")
-    .text((d) => format(d.value));
+    .style("font-size", "1.4rem")
+    .text((d) => format(d.data.percent));
 
   // return Object.assign(svg.node(), {scales: {color}});
 }

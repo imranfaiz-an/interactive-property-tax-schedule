@@ -327,9 +327,41 @@ def _(working_df_renamed):
 
 @app.cell
 def _(pl, working_df_renamed):
-    working_df_renamed.group_by("base_class").len().rename({"len": "value", "base_class":"id"}).with_columns(
+    working_df_renamed.group_by("base_class").len().with_columns((pl.col("len") / pl.sum("len")).round(4).alias("percent")).rename({"len": "value", "base_class":"id"}).with_columns(
         pl.concat_str(pl.lit("Class "), pl.col("id").cast(pl.Utf8)).alias("id")
     ).write_json("interactive-viz/class_counts_27.json")
+    return
+
+
+@app.cell
+def _(pl, working_df_renamed):
+    working_df_renamed.group_by("base_class").len().with_columns((pl.col("len") / pl.sum("len")).round(4).alias("percent")).rename({"len": "value", "base_class":"id"}).with_columns(
+        pl.concat_str(pl.lit("Class "), pl.col("id").cast(pl.Utf8)).alias("id")
+    )
+    return
+
+
+@app.cell
+def _(working_df_renamed):
+    working_df_renamed.select('base_class', 'market_total', 'as_actual_total', 'transitional_total').group_by('base_class').sum().rename({"base_class": "id"}).write_json("interactive-viz/mat.json")
+    return
+
+
+@app.cell
+def _(working_df_renamed):
+    working_df_renamed
+    return
+
+
+@app.cell
+def _(working_df_renamed):
+    working_df_renamed.select('base_class', 'transitional_total').group_by('base_class').sum()
+    return
+
+
+@app.cell
+def _(working_df_renamed):
+    working_df_renamed.select('base_class', 'market_total', 'as_actual_total', 'transitional_total').group_by('base_class').sum().rename({"base_class": "id"})
     return
 
 
