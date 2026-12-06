@@ -62,15 +62,18 @@ function handleStepEnter(response) {
     case 4:
       classMarketValue();
       // chart.change("transitional_total");
-      console.log("update chart");
+      console.log("market value");
       break;
     case 5:
       classAssessedValue();
       // chart.change("transitional_total");
-      console.log("update chart 2");
+      console.log("assessed value");
       break;
     case 6:
-      removeSVG();
+      classTransitionalValue();
+      // classTransitionalValue();
+      console.log("transitional");
+      break;
   }
 }
 

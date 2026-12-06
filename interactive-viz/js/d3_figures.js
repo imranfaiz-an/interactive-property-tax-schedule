@@ -26,13 +26,11 @@ function checkForSVG() {
 async function loadData(file) {
   // function to load in the json data need to make charts -> we sort the data
   // by a column in the json before charting
-  const data = await d3.json(file);
-  data.sort(function (a, b) {
-    //sort our data by class
-    return a.id - b.id;
-  });
+  let data = await d3.json(file);
+  data.sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
   return data;
 }
+
 function addChartSource(text) {
   return chartSource
     .text(text)
@@ -73,7 +71,7 @@ var mouseoverG = function (d) {
 
 var mousemoveDonut = function (event, d) {
   var format = d3.format("$,.0f");
-  Tooltip.html("Amount: " + format(d.value) + " Billion")
+  Tooltip.html(d.data.id + "<br>Amount: " + format(d.value) + " Billion")
     .style("left", d3.pointer(event)[0] + 400 + "px")
     .style("top", d3.pointer(event)[1] + 180 + "px");
 };
@@ -100,7 +98,7 @@ var mouseleaveG = function (d) {
 
 // Total budget and budget split data comes from this articles and we manually
 // declare the data since it is very small ------------------------------------
-totalBudget = [{ id: "Budget", value: 125 }];
+totalBudget = [{ id: "Total Budget", value: 125 }];
 
 budgetData = [
   { id: "Other Revenue", value: 89 },
@@ -153,11 +151,15 @@ function pieChart(data, key = "value") {
   const colorScale = d3.scaleOrdinal(
     d3.schemeObservable10.slice(0, data.length),
   );
+
+  let currentKey = key;
   const pie = d3
     .pie()
     .sort(null)
-    .padAngle(1 / radius);
-  const arcData = pie(data.map((d) => d.value));
+    .padAngle(1 / radius)
+    .value((d) => d[currentKey]);
+
+  const arcData = pie(data);
 
   const arc = d3.arc().innerRadius(innerRadius).outerRadius(outerRadius);
 
@@ -171,6 +173,8 @@ function pieChart(data, key = "value") {
     ); //we need to center the chart around origin
 
   Tooltip = createTooltip();
+
+  pie.value((d) => d[currentKey]);
 
   let group = svg.append("g").selectAll("g").data(arcData).join("g");
 
@@ -186,32 +190,69 @@ function pieChart(data, key = "value") {
         .attrTween("d", function (d) {
           const interpolate = d3.interpolateNumber(d.startAngle, d.endAngle);
           return (t) => arc({ ...d, endAngle: interpolate(t) });
+        })
+        .each(function (d) {
+          this._current = d;
         }),
     )
     .on("mouseover", mouseover)
     .on("mousemove", mousemoveDonut)
-    .on("mouseleave", mouseleave)
+    .on("mouseleave", mouseleave);
 
-    .each(function (d, i) {
-      const [x, y] = arc.centroid(d);
-      d3.select(this)
-        .append("text")
-        .attr("x", (d) => x)
-        .attr("y", (d) => y)
-        .attr("fill", "white")
-        .attr("text-anchor", "middle")
-        .style("opacity", "0")
-        .attr("dy", "-0.33rem")
-        .text((d) => `${data[i].id}: $${data[i].value} Billion`)
-        // .text(data[i].value)
-        .style("font-size", "1.2rem")
-        .style("fill", "black")
-        .transition()
-        .duration(1000)
-        .style("opacity", "1");
+  legendKeys = data.map((item) => item.id).sort();
+
+  var size = 20;
+  var legendX = -50;
+
+  svg
+    .selectAll("mydots")
+    .data(legendKeys)
+    .enter()
+    .append("rect")
+    .transition()
+    .duration(1000)
+    .attr("x", legendX)
+    .attr("y", function (d, i) {
+      return -30 + i * (size + 5);
+    })
+    .attr("width", size)
+    .attr("height", size)
+    .style("fill", (d) => {
+      return colorScale(d);
     });
+  svg
+    .selectAll("mylabels")
+    .data(legendKeys)
+    .enter()
+    .append("text")
+    .attr("x", legendX + size * 1.2)
+    .attr("y", function (d, i) {
+      return -30 + i * (size + 5) + size / 1.5;
+    })
+    .style("opacity", 0)
+    .style("fill", "black")
+    .text(function (d) {
+      return d;
+    })
+    .attr("text-anchor", "left")
+    .style("alignment-baseline", "middle")
+    .transition()
+    .duration(1200)
+    .style("opacity", 1);
 
-  //adding a legend instead of text for each pie segment above
+  function change(newKey) {
+    currentKey = newKey;
+    const newArcData = pie(data);
+    group.data(newArcData); //compute new angles
+    group.select("path").transition().duration(700).attrTween("d", arcTween);
+  }
+
+  function arcTween(a) {
+    const i = d3.interpolate(this._current, a);
+    this._current = i(0);
+    return (t) => arc(i(t));
+  }
+  return { change };
 }
 
 async function barChart(data) {
@@ -236,14 +277,19 @@ function propOtherTax() {
 
 async function classMarketValue() {
   data = await loadData("mat.json");
-  const chart = pieChart(data, "market_total");
-  return chart;
+  return pieChart(data, "market_total");
 }
 
 async function classAssessedValue() {
   data = await loadData("mat.json");
-  const chart = pieChart(data, "market_total");
+  chart = pieChart(data, "market_total");
   chart.change("as_actual_total");
+}
+
+async function classTransitionalValue() {
+  data = await loadData("mat.json");
+  chart = pieChart(data, "as_actual_total");
+  chart.change("transitional_total");
 }
 
 async function propertiesByClass() {

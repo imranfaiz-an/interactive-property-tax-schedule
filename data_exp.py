@@ -342,8 +342,10 @@ def _(pl, working_df_renamed):
 
 
 @app.cell
-def _(working_df_renamed):
-    working_df_renamed.select('base_class', 'market_total', 'as_actual_total', 'transitional_total').group_by('base_class').sum().rename({"base_class": "id"}).write_json("interactive-viz/mat.json")
+def _(pl, working_df_renamed):
+    working_df_renamed.select('base_class', 'market_total', 'as_actual_total', 'transitional_total').group_by('base_class').sum().rename({"base_class": "id"}).with_columns(
+        pl.concat_str(pl.lit("Class "), pl.col("id").cast(pl.Utf8)).alias("id")
+    ).write_json("interactive-viz/mat.json")
     return
 
 
@@ -362,6 +364,45 @@ def _(working_df_renamed):
 @app.cell
 def _(working_df_renamed):
     working_df_renamed.select('base_class', 'market_total', 'as_actual_total', 'transitional_total').group_by('base_class').sum().rename({"base_class": "id"})
+    return
+
+
+@app.cell
+def _(pl, working_df_renamed):
+    working_df_renamed.select('base_class', 'market_total', 'as_actual_total', 'transitional_total').group_by('base_class').sum().rename({"base_class": "id"}).with_columns(
+        pl.concat_str(pl.lit("Class "), pl.col("id").cast(pl.Utf8)).alias("id")
+    ).with_columns((pl.col("market_total")/1000000000).round(), (pl.col("as_actual_total")/1000000000).round(), (pl.col("transitional_total")/1000000000).round())
+    return
+
+
+@app.cell
+def _(pl, working_df_renamed):
+    value_cols = ["market_total", "as_actual_total", "transitional_total"]
+
+    result = (
+        working_df_renamed
+        .select(["base_class", *value_cols])
+        .group_by("base_class")
+        .sum()
+        .rename({"base_class": "id"})
+        .with_columns(pl.format("Class {}", pl.col("id")).alias("id"))
+        # Percent of column total, computed from the raw sums before scaling
+        .with_columns([
+            (pl.col(c) / pl.col(c).sum() * 100).round(2).alias(f"{c}_pct")
+            for c in value_cols
+        ])
+        # Scale to billions
+        .with_columns([
+            (pl.col(c) / 1_000_000_000).round().alias(c)
+            for c in value_cols
+        ])
+    ).sort("id")
+    return (result,)
+
+
+@app.cell
+def _(result):
+    result
     return
 
 
