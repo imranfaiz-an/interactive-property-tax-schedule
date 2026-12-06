@@ -60,16 +60,21 @@ function handleStepEnter(response) {
       console.log("bar chart");
       break;
     case 4:
+      groupBarClass();
+      // classTransitionalValue();
+      console.log("group");
+      break;
+    case 5:
       classMarketValue();
       // chart.change("transitional_total");
       console.log("market value");
       break;
-    case 5:
+    case 6:
       classAssessedValue();
       // chart.change("transitional_total");
       console.log("assessed value");
       break;
-    case 6:
+    case 7:
       classTransitionalValue();
       // classTransitionalValue();
       console.log("transitional");

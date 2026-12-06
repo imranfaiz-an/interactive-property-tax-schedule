@@ -58,7 +58,7 @@ figure {
   -moz-transform: translate3d(0, 0, 0);
   transform: translate3d(0, 0, 0);
   z-index: 10;
-  background-color: rgba(0, 0, 0, 0.1);
+  /* background-color: rgba(200, 25, 200, 0.1); */
 }
 
 figure div {
@@ -80,8 +80,8 @@ figure .source {
 }
 
 #faiz-viz {
-  /* background-color: rgba(1,1,1,0.1); */
-  width: 700px;
+  background-color: rgba(255, 255, 255, 0.3);
+  width: 600px;
   position: absolute;
   top: 50%;
   left: 50%;
@@ -111,11 +111,21 @@ figure .source {
   line-height: 0.9em;
 }
 
+.step p {
+  text-align: left;
+  color: "black";
+}
+
+/* .step em { */
+/* text-align: right; */
+/* color: "black"; */
+/* } */
+
 .step h2,
 .step p,
 .step ul {
   opacity: 0;
-  transition: opacity 1s ease;
+  transition: opacity 2s ease;
   padding-right: 25px;
   border-right: 2px solid #8c8274;
   color: #8c8274;
