@@ -57,7 +57,7 @@ function handleStepEnter(response) {
       break;
     case 3:
       bubbleChart();
-      console.log("bar chart");
+      console.log("bubble chart");
       break;
     case 4:
       groupBarClass();
@@ -65,19 +65,29 @@ function handleStepEnter(response) {
       console.log("group");
       break;
     case 5:
+      taxRateBar();
+      // chart.change("transitional_total");
+      console.log("bar rate");
+      break;
+    case 6:
       classMarketValue();
       // chart.change("transitional_total");
       console.log("market value");
       break;
-    case 6:
+    case 7:
       classAssessedValue();
       // chart.change("transitional_total");
       console.log("assessed value");
       break;
-    case 7:
+    case 8:
       classTransitionalValue();
       // classTransitionalValue();
       console.log("transitional");
+      break;
+    case 9:
+      checkForSVG();
+      // classTransitionalValue();
+      console.log("fin");
       break;
   }
 }
@@ -92,7 +102,7 @@ function init() {
   scroller
     .setup({
       step: "#scrolly article .step",
-      offset: 0.33,
+      offset: 0.43,
       debug: false,
     })
     .onStepEnter(handleStepEnter);

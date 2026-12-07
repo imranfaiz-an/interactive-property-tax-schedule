@@ -1,4 +1,15 @@
-chartSource = d3.select(".source");
+// set the dimensions and margins of the graph---------------------------------
+const margin = { top: 50, right: 50, bottom: 50, left: 50 },
+  width = 600 - margin.left - margin.right,
+  height = 400 - margin.top - margin.bottom;
+widthWithMargin = width + margin.right + margin.left;
+heightWithMargin = height + margin.top + margin.bottom;
+const radius = Math.min(width, height) / 2;
+
+const outerRadius = height / 2 - 8;
+const innerRadius = outerRadius * 1.4;
+const tau = 2 * Math.PI;
+
 // Helper Functions ------------------------------------------
 function createSVG() {
   // function that creates an svg element that we build upon for our viz
@@ -30,6 +41,8 @@ async function loadData(file) {
   data.sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
   return data;
 }
+
+chartSource = d3.select(".source");
 
 function addChartSource(html) {
   return chartSource
@@ -73,7 +86,7 @@ function addLegend(svg, data, colorScale, size, legendX, legendY) {
       return d;
     })
     .attr("text-anchor", "left")
-    .attr("font-size", "0.8rem")
+    .attr("font-size", "1.2rem")
     .style("alignment-baseline", "middle");
 
   return svg;
@@ -122,16 +135,21 @@ var mousemoveDonut = function (event, d) {
 
 var mousemove = function (event, d) {
   var format = d3.format(",d");
+  var [x, y] = d3.pointer(event, Tooltip.node().offsetParent);
   Tooltip.html(d.data.id + "<br>" + "Count: " + format(d.value))
-    .style("left", event.pageX / 2 + "px")
-    .style("top", event.pageY / 10 + "px");
+    .style("left", x + 15 + "px")
+    .style("top", y - 35 + "px");
 };
 
-var mousemoveR = function (event, d) {
-  var format = d3.format(".0%");
-  Tooltip.html("Percent Share: " + format(d.value))
-    .style("left", event.pageX / 20 + "px")
-    .style("top", event.pageY / 16 + "px");
+var mousemoveR = function (event, d, group) {
+  var format = d3.format(".2%");
+  var [x, y] = d3.pointer(event, Tooltip.node().offsetParent);
+  (group
+    ? Tooltip.html("Share: " + format(d.value))
+    : Tooltip.html("Rate: " + format(d.value))
+  )
+    .style("left", x + 15 + "px")
+    .style("top", y + -25 + "px");
 };
 
 var mouseleave = function (d) {
@@ -159,18 +177,6 @@ budgetData = [
   { id: "Other Revenue", value: 89 },
   { id: "Property Taxes", value: 36 },
 ];
-
-// set the dimensions and margins of the graph---------------------------------
-const margin = { top: 50, right: 50, bottom: 50, left: 50 },
-  width = 600 - margin.left - margin.right,
-  height = 400 - margin.top - margin.bottom;
-widthWithMargin = width + margin.right + margin.left;
-heightWithMargin = height + margin.top + margin.bottom;
-const radius = Math.min(width, height) / 2;
-
-const outerRadius = height / 2 - 8;
-const innerRadius = outerRadius * 1.4;
-const tau = 2 * Math.PI;
 
 // Main chart functions -------------------------------------------------------
 
@@ -249,38 +255,7 @@ function pieChart(data, key = "value") {
   var size = 20;
   var legendX = -50;
 
-  svg
-    .selectAll("mydots")
-    .data(legendKeys)
-    .enter()
-    .append("rect")
-    // .transition()
-    // .duration(1000)
-    .attr("x", legendX)
-    .attr("y", function (d, i) {
-      return -30 + i * (size + 5);
-    })
-    .attr("width", size)
-    .attr("height", size)
-    .style("fill", (d) => {
-      return colorScale(d);
-    });
-  svg
-    .selectAll("mylabels")
-    .data(legendKeys)
-    .enter()
-    .append("text")
-    .attr("x", legendX + size * 1.2)
-    .attr("y", function (d, i) {
-      return -30 + i * (size + 5) + size / 1.5;
-    })
-    // .style("opacity", 0)
-    .style("fill", "black")
-    .text(function (d) {
-      return d;
-    })
-    .attr("text-anchor", "left")
-    .style("alignment-baseline", "middle");
+  svg = addLegend(svg, legendKeys, colorScale, size, legendX, -30);
 
   function change(newKey) {
     // function that updates the pie chart to a new angle based on a new key
@@ -288,7 +263,7 @@ function pieChart(data, key = "value") {
     const newArcData = pie(data);
 
     group.data(newArcData); //compute new angles
-    group.select("path").transition().duration(700).attrTween("d", arcTween);
+    group.select("path").transition().duration(1500).attrTween("d", arcTween);
   }
 
   function arcTween(d) {
@@ -299,58 +274,15 @@ function pieChart(data, key = "value") {
   return { change };
 }
 
-async function barChart(data) {
+function barChart(data, maxY) {
   // a standard function to create bar charts
-  const loadedData = await loadData();
   let svg = checkForSVG(); //clear previous svg and add a new one
 
   svg = svg
     .append("g")
     .attr("transform", `translate(${margin.left},${margin.top})`);
 
-  barWidth = width / loadedData.length;
-}
-// call the pieChart function for total budget and budget split data
-function budgetChart() {
-  pieChart(totalBudget);
-  addChartSource(
-    "Source: <a href='https://www.rosenbergestis.com/media/blog/nyc-property-tax/new-york-city-property-tax-levy-and-provisional-rates-for-fiscal-year-2027-final-rates-could-still-change'>Rosenberg & Etis, P.C., 2026</a>",
-  );
-}
-
-function propOtherTax() {
-  pieChart(budgetData);
-}
-
-async function classMarketValue() {
-  data = await loadData("mat.json");
-  return pieChart(data, "market_total");
-}
-
-async function classAssessedValue() {
-  data = await loadData("mat.json");
-  chart = pieChart(data, "market_total");
-  chart.change("as_actual_total");
-}
-
-async function classTransitionalValue() {
-  data = await loadData("mat.json");
-  chart = pieChart(data, "as_actual_total");
-  chart.change("transitional_total");
-}
-
-async function propertiesByClass() {
-  const data = await loadData("class_counts_27.json");
-  console.log(data);
-
-  let svg = checkForSVG();
-  svg = svg
-    .append("g")
-    .attr("transform", `translate(${margin.left},${margin.top})`);
-
-  // sorting our data
   barWidth = width / data.length;
-
   xScale = d3
     .scaleBand()
     .range([0, width])
@@ -361,26 +293,23 @@ async function propertiesByClass() {
     )
     .padding(0.2);
 
+  xAxis = d3.axisBottom(xScale);
+
   svg
     .append("g")
     .attr("transform", "translate(0," + height + ")")
-    .transition()
-    .duration(900)
-    .call(d3.axisBottom(xScale))
+    .call(xAxis)
+    .attr("font-size", "1rem")
+    .attr("font-family", "Times")
+    .attr("font-weight", "bold")
     .selectAll("text")
-    .style("text-anchor", "middle");
+    .style("text-anchor", "middle")
+    .attr("fill", "#333");
 
-  yScale = d3.scaleLinear([0, 750000], [height, 0]);
-  svg.append("g").transition().duration(900).call(d3.axisLeft(yScale));
+  yScale = d3.scaleLinear([0, maxY], [height, 0]);
+  const yAxis = d3.axisLeft(yScale).tickFormat(d3.format(".0%"));
 
-  svg
-    .append("text")
-    .attr("class", "x label")
-    .attr("text-anchor", "end")
-    .style("fill", "white")
-    .attr("x", width / 1.8)
-    .attr("y", height + 45)
-    .text("Class");
+  svg.append("g").call(yAxis).attr("font-size", "0.8rem");
 
   Tooltip = createTooltip();
 
@@ -388,12 +317,17 @@ async function propertiesByClass() {
     .selectAll("rect")
     .data(data)
     .join("rect")
+    // .attr("fill", (d, i) => colorScale(i))
     .attr("x", (d) => xScale(d.id)) //use the scale function to place data on axis
-    .attr("y", (d) => yScale(d.value))
+    .attr("y", function (d) {
+      return height; // - 0.5;
+    }) //setting the y first so we can animate the bar grwoing up
     .attr("width", xScale.bandwidth())
-    .on("mouseover", mouseover)
-    .on("mousemove", mousemove)
-    .on("mouseleave", mouseleave)
+    .on("mouseover", mouseoverR)
+    .on("mousemove", function (event, d) {
+      mousemoveR(event, d, false);
+    })
+    .on("mouseleave", mouseleaveR)
     .transition()
     .delay((d, i) => {
       //add each bar with a small delay
@@ -403,7 +337,8 @@ async function propertiesByClass() {
     .attr("height", (d, i) => {
       return height - yScale(d.value);
     })
-    .style("fill", "orange");
+    .attr("y", (d) => yScale(d.value))
+    .style("fill", "#6a3d9a");
 }
 
 // Bubble Chart for Classes
@@ -503,12 +438,6 @@ function groupBarChart(barData, subgroup, groupLabel) {
 
   subgroups = subgroup;
 
-  // var groups = d3
-  //   .map(barData, function (d) {
-  //     return d[group];
-  //   })
-  //   .keys();
-
   const colorScale = d3.scaleOrdinal(d3.schemeSet2.slice(0, subgroup.length));
 
   groups = ["Class 1", "Class 2", "Class 3", "Class 4"];
@@ -542,7 +471,10 @@ function groupBarChart(barData, subgroup, groupLabel) {
     .transition()
     .duration(900)
     .call(yAxis)
-    .call((g) => g.selectAll(".tick text").attr("font-size", "0.7rem"));
+    .call(
+      (g) => g.selectAll(".tick text").attr("font-size", "0.8rem"),
+      // .attr("font-weight", "bold"),
+    );
 
   // Another scale for subgroup position?
   var xSubgroup = d3
@@ -578,7 +510,9 @@ function groupBarChart(barData, subgroup, groupLabel) {
     }) //setting the y first so we can animate the bar grwoing up
     .attr("width", xSubgroup.bandwidth())
     .on("mouseover", mouseoverR)
-    .on("mousemove", mousemoveR)
+    .on("mousemove", function (event, d) {
+      mousemoveR(event, d, true);
+    })
     .on("mouseleave", mouseleaveR)
     .attr("fill", function (d) {
       return colorScale(d.key);
@@ -588,12 +522,54 @@ function groupBarChart(barData, subgroup, groupLabel) {
     .attr("height", (d) => height - y(d.value))
     .attr("y", (d) => y(d.value));
   // the logic to animate bars from bottom to up: stackoverflow.com/questions/11364809/d3-js-transitions
-  return addLegend(svg, groupLabel, colorScale, 20, 400, -20);
+  return addLegend(svg, groupLabel, colorScale, 20, 390, -20);
+}
+
+// ----------------------------------------------------------------------------
+// Setting up different Charts that are used in the final output
+// ----------------------------------------------------------------------------
+
+// call the pieChart function for total budget and budget split data
+function budgetChart() {
+  pieChart(totalBudget);
+  addChartSource(
+    "Source: <a href='https://www.rosenbergestis.com/media/blog/nyc-property-tax/new-york-city-property-tax-levy-and-provisional-rates-for-fiscal-year-2027-final-rates-could-still-change'>Rosenberg & Etis, P.C., 2026</a>",
+  );
+}
+
+function propOtherTax() {
+  pieChart(budgetData);
+}
+
+async function classMarketValue() {
+  data = await loadData("mat.json");
+  return pieChart(data, "market_total");
+}
+
+async function classAssessedValue() {
+  data = await loadData("mat.json");
+  chart = pieChart(data, "market_total");
+  chart.change("as_actual_total");
+}
+
+async function classTransitionalValue() {
+  data = await loadData("mat.json");
+  chart = pieChart(data, "as_actual_total");
+  chart.change("transitional_total");
+}
+
+function taxRateBar() {
+  data = [
+    { id: "Class 1", value: 0.19972 },
+    { id: "Class 2", value: 0.12423 },
+    { id: "Class 3", value: 0.11119 },
+    { id: "Class 4", value: 0.10859 },
+  ];
+  return barChart(data, 0.25);
 }
 
 async function groupBarClass() {
   data = await loadData("mat.json");
-  console.log(data);
   return groupBarChart(
     data,
     ["market_total_pct", "class_share"],
