@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interactive Data Viz Project</title>
+    <link href="css/styles.css" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/maplibre-gl@^6.20.0/dist/maplibre-gl.css"
+    />
+    <script src="js/d3.v7.js"></script>
+    <script src="js/scrollama.min.js"></script>
+  </head>
+  <body>
+    <main>
+      <section class="generic" id="intro">
+        <h1 class="intro__hed">
+          Interactively Visualizing New York City's Property Tax System
+        </h1>
+        <p class="intro__dek">
+          Understanding New York City's property tax system is not easy.
+          Throughout this page we will take a step by step approach to
+          understand and explore the city's tax system. We will take the same
+          steps the city takes when calculating property taxes and in doing so
+          we will attempt to unravel a byzantine system that can seem quite
+          daunting at first.
+        </p>
+
+        <p class="seperator"></p>
+      </section>
+      <section id="scrolly">
+        <article>
+          <div class="step" data-step="1">
+            <h2>Starting at the City Hall</h2>
+            <p>
+              The process of calculating property taxes for each year starts all
+              the way up at the City Council where counil-members decide how
+              much how much property tax levy would be needed to keep up with
+              how much the city is planning to spend for a given year.
+              <br /><br />
+              The City Council also determines the Class Shares for each of the
+              four property tax classes in NYC. We will dive deeper into the
+              different property classes below and explore how that is the main
+              way inequity in introduced into the system.
+            </p>
+          </div>
+          <div class="step" data-step="2">
+            <h2>Total Budget FY-2027</h2>
+            <p>
+              The total amount that the city is going to spend in Fiscal Year
+              2027 is approximately $125 Billion. The city then calculates how
+              much it expects to earn through State & Federal funding and other
+              forms of taxes like income tax and other taxes.
+              <br />
+              <br />
+              <em style="color: red; text-align: left; font-size: 1rem"
+                >Hover over the the chart to see the nubmers!</em
+              >
+            </p>
+          </div>
+          <div class="step" data-step="3">
+            <h2>Calculate Other Revenue</h2>
+            <p>
+              Substracting all other revenue from the total expected budget for
+              the fiscal year gives the City Council the total proeprty tax levy
+              that they would need to collect. <br /><br />
+              This also means that property taxation in New York uses a levy
+              system instead of a rate-based taxation. The city first decides
+              how much it needs to raise and then decides the tax rates instead
+              of setting a rate first.
+            </p>
+          </div>
+          <div class="step" data-step="4">
+            <h2>What is the Property Tax Class System?</h2>
+            <p>
+              The current NYC property tax system goes back to 1981's Real
+              Property Tax Law whose main effect was to create the "Class"
+              system that divided up all the properties in the city into 4
+              categories,
+              <a
+                href="https://www.nyc.gov/site/finance/property/definitions-of-property-assessment-terms.page"
+              >
+                which are:</a
+              >
+            </p>
+            <ul>
+              <li>
+                <b>Class 1</b>: All residential buildings with one, two or three
+                dwelling units
+              </li>
+              <li>
+                <b>Class 2</b>: All residential buildings with four or more
+                dwelling units
+              </li>
+              <li><b>Class 3</b>: Utility properties</li>
+              <li>
+                <b>Class 4</b>: Commercial & Industrial properties OR all
+                properties not covered by the three classes above
+              </li>
+            </ul>
+            <p>
+              We visualize the counts of the total units across four classes as
+              of 2026 on the right. (the tiny circle in the middle is Class 3 -
+              with just 380 properties!)
+            </p>
+          </div>
+          <div class="step" data-step="5">
+            <h2>Class System Cont. Current Market Share & Class Share</h2>
+            <p>
+              Now that we know what each class entails and what the property
+              spread for each looks like in NYC let's look at how this system
+              plays a role in the calculation of property taxes.<br />
+              <br />
+              The 1981 legislation which set out the different classes also
+              outlined the percentage of the total tax levy that each class
+              bears. This rate is know as the "Class Share". The class share
+              since 1989 has been pegged against what the share was then and has
+              seen very little change over the decades even as the disparities
+              between the classes have grown. <br />
+              <br />
+              On the right we can see that the Class Share for all classes
+              except class one is higher than the market value share.
+            </p>
+          </div>
+          <div class="step" data-step="6">
+            <h2>From Class Shares to Tax Rates</h2>
+            <p>
+              The next step once the City Council decides on the class share is
+              to calculate the tax rate for each class. This is done by dividing
+              the class levy by the class's total taxable assessed value.
+              <br /><br />
+              Once the city has the tax rates for each class it will apply those
+              rates to the assessed value of each property.
+              <br /><br />
+
+              We plot the tax rates for FY-27 on the right - notice how the tax
+              rate for Class 1 is higher than all other classes.
+            </p>
+          </div>
+          <div class="step" data-step="7">
+            <h2>Market Value</h2>
+            <p>
+              The city's Department of Finance (DOF) is responsible for
+              calculating the market value of a property. And by law (DOF) is
+              mandated to use either the Sales based approach for Class 1
+              properties or the Income based approach for Class 2 & 4.
+            </p>
+            <br />
+            <ul>
+              <li>
+                The sales based approach is where DOF uses sales data for
+                similar properties to estimate the market value.
+              </li>
+              <li>
+                The income based approach is more complicated and uses an
+                estimate of how much income is being generated by a property to
+                value it.
+              </li>
+            </ul>
+            <p>
+              We plot the total market value by class on the right for FY-27. Up
+              next we will transition from the market value to the assessed
+              value.
+            </p>
+          </div>
+          <div class="step" data-step="8">
+            <h2>Assessed Value</h2>
+            <p>
+              The assessed value for each property is calculated by applying the
+              assessment ratio which is 6% for Class 1 and 45% for Class 2 & 4.
+              <br /><br />
+              That explains why on the right we see a huge decrease in the
+              assessed value share for Class 1 as Class 2 & 4 see their share go
+              up.
+              <br /><br />
+              Having different assessment ratios for different classes is
+              another major way the system feels so complex and is inequitable.
+              <br />
+              <br />
+              <input
+                id="clickMe"
+                type="button"
+                value="Replay the Animation"
+                ;
+              />
+            </p>
+          </div>
+          <div class="step" data-step="9">
+            <h2>Transitional Value</h2>
+            <p>
+              And there is more. Lastly the DOF calculates a transitional value
+              for each property which reflects the State mandated assessment
+              increase caps.
+              <br /><br />
+              The cap for Class 1 is 6% per year. For example if the assessed
+              value was 100, this year it can go up to 106 at most and the total
+              increase over 5 year is capped at 20%. For Class 2 properties with
+              fewer than 11 units, the cap is 8% per year and 30% over 5 years.
+              <br /><br />
+              For the rest of Class 2 and Classes 3 and 4 there are no caps but
+              any increase is phased in over 5 years.
+              <br />
+              <br />
+              <input
+                id="clickMe2"
+                type="button"
+                value="Replay the Animation"
+                ;
+              />
+            </p>
+          </div>
+          <div class="step" data-step="10">
+            <h2>Effective Tax Rates</h2>
+            <p>
+              Once all that is done property taxes are calculated for each
+              property. Above we saw that the tax rate for Class 1 was higher
+              than other classes but the huge drop from the market value to the
+              assessed value means that the higher tax rate fails to translate
+              into a higher effective tax rate.
+            </p>
+          </div>
+        </article>
+        <figure>
+          <div class="viz" id="faiz-viz"></div>
+          <p class="source"></p>
+        </figure>
+      </section>
+      <section id="outro">
+        <!-- <h2>Visualizing Where Different Properties Are</h2> -->
+        <!-- <div id="map" style="height: 400px"></div> -->
+        <!-- <script type="module"> -->
+        <!-- import * as maplibregl from "https://unpkg.com/maplibre-gl@^6.20.0/dist/maplibre-gl.mjs"; -->
+
+        <!-- const map = new maplibregl.Map({ -->
+        <!-- container: "map", // container id -->
+        <!-- style: "https://tiles.openfreemap.org/styles/bright", // style URL -->
+        <!-- center: [-73.9875, 40.7484], // starting position [lng, lat] -->
+        <!-- zoom: 10, // starting zoom -->
+        <!-- }); -->
+        <!-- </script> -->
+      </section>
+    </main>
+    <script type="" src="js/d3_figures.js"></script>
+    <script>
+      document.getElementById("clickMe").onclick = classAssessedValue;
+      document.getElementById("clickMe2").onclick = classTransitionalValue;
+    </script>
+    <script src="js/scrolling.js"></script>
+  </body>
+</html>
