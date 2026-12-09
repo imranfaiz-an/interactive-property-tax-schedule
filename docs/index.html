@@ -25,6 +25,15 @@
           steps the city takes when calculating property taxes and in doing so
           we will attempt to unravel a byzantine system that can seem quite
           daunting at first.
+
+          <br />
+          <br />
+
+          <em
+            >Note on usage: This piece employs 'scrollytelling' to explain NYC's
+            property tax system - for best viewing experience please use a
+            desktop or a laptop screen!</em
+          >
         </p>
 
         <p class="seperator"></p>
@@ -55,7 +64,7 @@
               <br />
               <br />
               <em style="color: red; text-align: left; font-size: 1rem"
-                >Hover over the the chart to see the nubmers!</em
+                >Hover over the the chart to see the numbers!</em
               >
             </p>
           </div>
@@ -142,15 +151,16 @@
             <h2>Market Value</h2>
             <p>
               The city's Department of Finance (DOF) is responsible for
-              calculating the market value of a property. And by law (DOF) is
-              mandated to use either the Sales based approach for Class 1
-              properties or the Income based approach for Class 2 & 4.
+              calculating the market value of all properties. DOF does this by
+              using the comparable sales method for Class 1 properties and the
+              income capitaliztion approach for Class 2 & 4.
             </p>
             <br />
             <ul>
               <li>
-                The sales based approach is where DOF uses sales data for
-                similar properties to estimate the market value.
+                The comparable sales approach is where DOF uses sales data of
+                similar properties to estimate the market value of a subject
+                property.
               </li>
               <li>
                 The income based approach is more complicated and uses an
@@ -210,37 +220,69 @@
               />
             </p>
           </div>
-          <!-- <div class="step" data-step="10"> -->
-          <!-- <h2>Effective Tax Rates</h2> -->
-          <!-- <p> -->
-          <!-- Once all that is done property taxes are calculated for each -->
-          <!-- property. Above we saw that the tax rate for Class 1 was higher -->
-          <!-- than other classes but the huge drop from the market value to the -->
-          <!-- assessed value means that the higher tax rate fails to translate -->
-          <!-- into a higher effective tax rate. -->
-          <!-- </p> -->
-          <!-- </div> -->
         </article>
         <figure>
           <div class="viz" id="faiz-viz"></div>
           <p class="source"></p>
         </figure>
       </section>
-      <section id="outro">
-        <!-- <h2>Visualizing Where Different Properties Are</h2> -->
-        <!-- <div id="map" style="height: 400px"></div> -->
-        <!-- <script type="module"> -->
-        <!-- import * as maplibregl from "https://unpkg.com/maplibre-gl@^6.20.0/dist/maplibre-gl.mjs"; -->
-
-        <!-- const map = new maplibregl.Map({ -->
-        <!-- container: "map", // container id -->
-        <!-- style: "https://tiles.openfreemap.org/styles/bright", // style URL -->
-        <!-- center: [-73.9875, 40.7484], // starting position [lng, lat] -->
-        <!-- zoom: 10, // starting zoom -->
-        <!-- }); -->
-        <!-- </script> -->
-      </section>
+      <hr />
     </main>
+    <section id="outro">
+      <div class="data-sources">
+        <h2>References</h2>
+        <p>The following data and sources were used for this piece:</p>
+        <ol>
+          <li>
+            <a
+              href="https://data.cityofnewyork.us/City-Government/Property-Valuation-and-Assessment-Data-Tax-Classes/8y4t-faws/about_data"
+              >Property Valuation &amp; Assessment Data</a
+            >, Department of Finance (DOF)
+          </li>
+          <li>
+            <a
+              href="https://www.furmancenter.org/soc-report/state-of-the-city-2025/nycs-property-tax-system/#footnote-ref-1"
+              >NYC's Property Tax System 2025</a
+            >, NYU Furman Center
+          </li>
+          <li>
+            <a
+              href="https://www.nyc.gov/site/finance/property/definitions-of-property-assessment-terms.page"
+              >Definitions of Assessment Terms</a
+            >, DOF
+          </li>
+          <li>
+            <a
+              href="https://smhttp-ssl-58547.nexcesscdn.net/nycss/images/uploads/pubs/031425_CSS_TaxReport_it_V2_%281%29.pdf"
+              >Footing the Bill</a
+            >, 2025
+          </li>
+          <li>
+            <a href="https://nyassembly.gov/member_files/073/20150413/index.pdf"
+              >New York City Property Taxes: An Unbalanced Burden</a
+            >, Assemblymember Dan Quart
+          </li>
+          <li>
+            <a
+              href="https://www.cssny.org/news/entry/new-report-new-yorks-unfair-property-tax-system-on-its-50th-birthday"
+              >New York's Unfair Property Tax System on its 50th Birthday</a
+            >, 2025
+          </li>
+          <li>
+            <a
+              href="https://www.lincolninst.edu/publications/working-papers/residential-property-taxation-in-new-york-city"
+              >Residential Property Taxation in New York City</a
+            >, Lincoln Institute of Land Policy, 2019
+          </li>
+          <li>
+            <a
+              href="https://www.furmancenter.org/wp-content/uploads/2012/05/Distribution_of_the_Burden_of_New_York_Citys_Property_Tax_11.pdf"
+              >Distribution of the Burden of New York City's Property Tax</a
+            >, Furman Center
+          </li>
+        </ol>
+      </div>
+    </section>
     <script type="" src="js/d3_figures.js"></script>
     <script>
       document.getElementById("clickMe").onclick = classAssessedValue;

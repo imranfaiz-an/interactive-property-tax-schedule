@@ -52,6 +52,7 @@ function addChartSource(html) {
     .duration(1000)
     .style("opacity", 1);
 }
+
 function addLegend(svg, data, colorScale, size, legendX, legendY) {
   // function to add a legend and position it around the svg
   var size = size;
@@ -226,7 +227,6 @@ function pieChart(data, key = "value") {
 
   Tooltip = createTooltip();
 
-  // pie.value((d) => d[currentKey]);
   let group = svg.append("g").selectAll("g").data(arcData).join("g");
 
   group // for each group we attach the hovering functionality for the tooltip
@@ -243,6 +243,7 @@ function pieChart(data, key = "value") {
           return (t) => arc({ ...d, endAngle: interpolate(t) });
         })
         .each(function (d) {
+          //store the angle so we can transition from this angle
           this._current = d;
         }),
     )
@@ -352,8 +353,6 @@ async function bubbleChart() {
   const name = (d) => d.id.split(".").pop(); // "Strings" of "flare.util.Strings"
   const names = (d) => name(d).split(/(?=[A-Z][a-z])/g); // ["Legend", "Item"] of "flare.vis.legend.LegendItems"
 
-  // Specify the number format for values.
-  // const format = d3.format(",d");
   const format = d3.format(".0%");
 
   // Create a categorical color scale.
@@ -368,7 +367,6 @@ async function bubbleChart() {
   // Compute the hierarchy from the (flat) data; expose the values
   // for each node; lastly apply the pack layout.
   const root = pack(d3.hierarchy({ children: data }).sum((d) => d.value));
-  console.log(root);
 
   // Create the SVG container.
   const svg = checkForSVG();
@@ -382,8 +380,7 @@ async function bubbleChart() {
     .attr("transform", (d, i) => `translate(${d.x},${d.y})`);
 
   // Add a title.
-  // node.append("title").text((d) => `${d.data.id}\n${format(d.value)}`);
-  node.append("title").text("Property Count by Class");
+  node.append("title").text("Properties by Class");
 
   Tooltip = createTooltip();
   // Add a filled circle.
@@ -403,7 +400,6 @@ async function bubbleChart() {
   // Add a label.
   const text = node.append("text").attr("clip-path", (d) => `circle(${d.r})`);
 
-  // Add a tspan for each CamelCase-separated word.
   text
     .selectAll()
     .data((d) => names(d.data))
@@ -423,8 +419,6 @@ async function bubbleChart() {
     .attr("fill-opacity", 0.7)
     .style("font-size", "1.4rem")
     .text((d) => format(d.data.percent));
-
-  // return Object.assign(svg.node(), {scales: {color}});
 }
 
 function groupBarChart(barData, subgroup, groupLabel) {
@@ -506,7 +500,7 @@ function groupBarChart(barData, subgroup, groupLabel) {
       return xSubgroup(d.key);
     })
     .attr("y", function (d) {
-      return height; // - 0.5;
+      return height;
     }) //setting the y first so we can animate the bar grwoing up
     .attr("width", xSubgroup.bandwidth())
     .on("mouseover", mouseoverR)

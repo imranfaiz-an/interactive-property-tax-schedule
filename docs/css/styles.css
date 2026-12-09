@@ -1,7 +1,8 @@
 body {
-  font-family: "Roboto";
+  /* font-family: "Roboto"; */
+  font-family: "Times New Roman", Times, serif;
   font-weight: 300;
-  font-size: 18px;
+  font-size: 1.2rem;
   line-height: 1.5em;
   /* background-color: #f3e8dc; */
   background-color: rgba(255, 255, 255, 1);
@@ -128,6 +129,7 @@ figure .source {
 .step h2,
 .step p,
 .step ul {
+  font-family: "Times New Roman", Times, serif;
   opacity: 0;
   transition: opacity 2s ease;
   padding-right: 25px;
@@ -181,4 +183,31 @@ ul li {
   padding-left: 15px;
   margin-left: 15px;
   margin-left: 15px;
+}
+
+.data-sources {
+  padding: 4rem;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 1.4rem;
+  max-width: 700px;
+  margin: 0 auto;
+}
+.data-sources h2 {
+  text-align: center;
+}
+hr {
+  border: none;
+  border-top: 3px double #333333;
+  color: #333333;
+  overflow: visible;
+  text-align: center;
+  height: 5px;
+}
+
+hr::after {
+  background: white;
+  content: "§";
+  padding: 0 4px;
+  position: relative;
+  top: -13px;
 }
